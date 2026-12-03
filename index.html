@@ -385,10 +385,13 @@
         nombreDiv.className = "resultado-nombre";
         nombreDiv.textContent = reg['NOMBRE'] || 'Nombre no disponible';
 
-        // Mostrar el DNI
+        // Detectar RUC20: 11 dígitos que empiezan con 20
+        const esRuc = /^20\d{9}$/.test((reg['DOCUMENTO'] || "").trim());
+
+        // Mostrar el DNI (o el RUC si es persona jurídica)
         const documentoDiv = document.createElement('div');
         documentoDiv.className = "resultado-documento";
-        documentoDiv.textContent = "DNI: " + (reg['DOCUMENTO'] || "No disponible");
+        documentoDiv.textContent = (esRuc ? "RUC: " : "DNI: ") + (reg['DOCUMENTO'] || "No disponible");
 
         const acciones = document.createElement('div');
         acciones.className = "resultado-actions";
@@ -400,7 +403,9 @@
           copyDiv.textContent = "Copiar";
           copyDiv.addEventListener('click', function(e) {
             e.stopPropagation();
-            const textoACopiar = "Titular de la línea: Nombre: " + reg['NOMBRE'] + " - DNI: " + reg['DOCUMENTO'];
+            const textoACopiar = esRuc
+              ? "Titular de la línea: RAZON SOCIAL: " + reg['NOMBRE'] + " - RUC: " + reg['DOCUMENTO']
+              : "Titular de la línea: Nombre: " + reg['NOMBRE'] + " - DNI: " + reg['DOCUMENTO'];
             const textoOriginal = copyDiv.textContent;
             copyDiv.textContent = "Copiado!";
             navigator.clipboard.writeText(textoACopiar).catch(err => {
